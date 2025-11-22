@@ -1,0 +1,111 @@
+<story-context id="docs/sprint-artifacts/1-1-project-initialization-and-dependencies.context.xml" v="1.0">
+  <metadata>
+    <epicId>epic-1</epicId>
+    <storyId>1-1</storyId>
+    <title>Project Initialization &amp; Dependencies</title>
+    <status>ready-for-dev</status>
+    <generatedAt>2025-11-22</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>docs/sprint-artifacts/1-1-project-initialization-and-dependencies.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>Developer</asA>
+    <iWant>initialize the project with the correct structure and dependencies</iWant>
+    <soThat>I have a stable environment for building Composio custom tools</soThat>
+    <tasks>
+- [ ] Create directory structure `src/submagic_composio`
+- [ ] Initialize `pyproject.toml` with `composio-core` dependency
+- [ ] Create `Dockerfile` based on `python:3.10-slim`
+- [ ] Create `railway.json` for deployment configuration
+- [ ] Create `.env.example` with COMPOSIO_API_KEY
+- [ ] Set up `src/submagic_composio/__init__.py`
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+**Given** a clean repository
+**When** I run the setup commands
+**Then** a `src/submagic_composio` directory structure is created
+**And** `pyproject.toml` includes `composio-core`, `httpx`, `pydantic`
+**And** a `Dockerfile` is present and builds successfully
+**And** `railway.json` is configured for deployment
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>Architecture</title>
+        <section>Project Structure</section>
+        <snippet>
+2025-11-sub-magic-mcp-server/
+├── src/
+│   └── submagic_composio/
+│       ├── __init__.py
+│       ├── app.py                    # Main application entry point
+│       ├── tools/
+│       ├── models/
+│       ├── client/
+│       └── config.py
+        </snippet>
+      </doc>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>Architecture</title>
+        <section>Deployment Architecture</section>
+        <snippet>
+Dockerfile: FROM python:3.10-slim
+railway.json: "startCommand": "python -m src.submagic_composio.app"
+        </snippet>
+      </doc>
+    </docs>
+    <code>
+      <item>
+        <path>pyproject.toml</path>
+        <kind>config</kind>
+        <symbol>dependencies</symbol>
+        <lines>36-42</lines>
+        <reason>Existing dependencies to migrate/keep (httpx, pydantic)</reason>
+      </item>
+    </code>
+    <dependencies>
+      <ecosystem name="python">
+        <package name="composio-core" version="latest" />
+        <package name="httpx" version=">=0.27.0" />
+        <package name="pydantic" version=">=2.0.0" />
+        <package name="python-dotenv" version=">=1.0.0" />
+      </ecosystem>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint>Use Python 3.10+ (Composio SDK requirement)</constraint>
+    <constraint>Follow strict directory structure from architecture.md</constraint>
+    <constraint>Do not modify existing source in submagic_mcp/ until migration is complete (parallel structure)</constraint>
+  </constraints>
+
+  <interfaces>
+    <interface>
+      <name>Composio SDK</name>
+      <kind>Library</kind>
+      <signature>composio.Composio()</signature>
+      <path>External Library</path>
+    </interface>
+  </interfaces>
+
+  <tests>
+    <standards>
+      Use `pytest` for unit testing. Tests should be co-located or in `tests/`.
+      Ensure Docker build works as a smoke test for environment setup.
+    </standards>
+    <locations>
+      <path>tests/</path>
+    </locations>
+    <ideas>
+      <idea id="AC3">Build Docker image and verify python version inside</idea>
+      <idea id="AC2">Check pyproject.toml for required dependencies</idea>
+    </ideas>
+  </tests>
+</story-context>
+

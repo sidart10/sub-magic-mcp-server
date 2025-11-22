@@ -1,0 +1,91 @@
+<story-context id="docs/sprint-artifacts/3-3-production-deployment.context.xml" v="1.0">
+  <metadata>
+    <epicId>epic-3</epicId>
+    <storyId>3-3</storyId>
+    <title>Production Deployment</title>
+    <status>ready-for-dev</status>
+    <generatedAt>2025-11-22</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>docs/sprint-artifacts/3-3-production-deployment.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>User</asA>
+    <iWant>the server running continuously on Railway</iWant>
+    <soThat>I can access it from any LLM client without local setup</soThat>
+    <tasks>
+- [ ] Update `src/submagic_composio/app.py` to register all 7 tools
+- [ ] Implement MCP URL generation logic in `app.py`
+- [ ] Create `docs/deployment-guide.md` with final instructions
+- [ ] Add regression tests for full tool registration
+- [ ] Verify Docker build (local simulation)
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+**Given** the Dockerized application
+**When** I deploy to Railway
+**Then** the service starts successfully
+**And** it logs the Rube MCP URL
+**And** I can connect Claude Desktop to this URL
+**And** tools are executable
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>Architecture</title>
+        <section>Deployment Architecture</section>
+        <snippet>
+# app.py - Generate MCP URL
+instance = composio.mcp.generate(user_id="sid", mcp_config_id=server.id)
+print(f"Rube MCP URL: {instance['url']}")
+        </snippet>
+      </doc>
+    </docs>
+    <code>
+      <item>
+        <path>src/submagic_composio/app.py</path>
+        <kind>source</kind>
+        <symbol>main</symbol>
+        <lines>1-45</lines>
+        <reason>Update to include tool registration and URL generation</reason>
+      </item>
+    </code>
+    <dependencies>
+      <ecosystem name="python">
+        <package name="composio-core" version=">=0.3.0" />
+      </ecosystem>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint>Must import tools from src.submagic_composio.tools</constraint>
+    <constraint>Log Rube URL clearly for user visibility</constraint>
+  </constraints>
+
+  <interfaces>
+    <interface>
+      <name>Composio.mcp.generate</name>
+      <kind>SDK Method</kind>
+      <signature>instance = composio.mcp.generate(user_id, mcp_config_id)</signature>
+      <path>composio-core</path>
+    </interface>
+  </interfaces>
+
+  <tests>
+    <standards>
+      Verify all 7 tools are passed to mcp.create.
+      Verify mcp.generate is called.
+    </standards>
+    <locations>
+      <path>tests/test_app_full.py</path>
+    </locations>
+    <ideas>
+      <idea id="T1">Test full tool list registration</idea>
+      <idea id="T2">Test URL generation output</idea>
+    </ideas>
+  </tests>
+</story-context>
+

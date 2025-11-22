@@ -1,0 +1,104 @@
+<story-context id="docs/sprint-artifacts/2-1-information-tools-languages-and-templates.context.xml" v="1.0">
+  <metadata>
+    <epicId>epic-2</epicId>
+    <storyId>2-1</storyId>
+    <title>Information Tools (Languages &amp; Templates)</title>
+    <status>ready-for-dev</status>
+    <generatedAt>2025-11-22</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>docs/sprint-artifacts/2-1-information-tools-languages-and-templates.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>User</asA>
+    <iWant>query available languages and templates</iWant>
+    <soThat>I know what options to use for my video projects</soThat>
+    <tasks>
+- [ ] Create `src/submagic_composio/tools/list_languages.py`
+- [ ] Create `src/submagic_composio/tools/list_templates.py`
+- [ ] Implement `@composio.tools.custom_tool` decorator on functions
+- [ ] Inject `auth_credentials` and extract API key
+- [ ] Call `SubmagicClient.request` (via instance)
+- [ ] Format responses using markdown logic (ported from standalone)
+- [ ] Add unit tests for both tools
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+**Given** the `list_languages` and `list_templates` tools
+**When** I execute them via Composio SDK
+**Then** they call the Submagic API
+**And** return a Markdown-formatted list identical to the standalone version
+**And** `auth_credentials` are correctly used
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>Architecture</title>
+        <section>Tool Wrapper Pattern</section>
+        <snippet>
+@composio.tools.custom_tool(toolkit="submagic")
+def submagic_list_languages(
+    execute_request: ExecuteRequestFn,
+    auth_credentials: dict
+) -> dict:
+    # ... implementation ...
+        </snippet>
+      </doc>
+    </docs>
+    <code>
+      <item>
+        <path>src/submagic_mcp/__init__.py</path>
+        <kind>source</kind>
+        <symbol>submagic_list_languages</symbol>
+        <lines>337-372</lines>
+        <reason>Core logic to port: output formatting for languages</reason>
+      </item>
+      <item>
+        <path>src/submagic_mcp/__init__.py</path>
+        <kind>source</kind>
+        <symbol>submagic_list_templates</symbol>
+        <lines>376-425</lines>
+        <reason>Core logic to port: output formatting for templates (Hormozi vs Other)</reason>
+      </item>
+    </code>
+    <dependencies>
+      <ecosystem name="python">
+        <package name="composio-core" version=">=0.3.0" />
+      </ecosystem>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint>Use @composio.tools.custom_tool decorator</constraint>
+    <constraint>Return dictionary with "data" key containing markdown string</constraint>
+    <constraint>Maintain exact markdown output format for backward compatibility</constraint>
+  </constraints>
+
+  <interfaces>
+    <interface>
+      <name>Composio Custom Tool</name>
+      <kind>Decorator</kind>
+      <signature>@composio.tools.custom_tool(toolkit="submagic")</signature>
+      <path>composio-core</path>
+    </interface>
+  </interfaces>
+
+  <tests>
+    <standards>
+      Mock `SubmagicClient` and `auth_credentials`.
+      Verify tool returns correct data structure.
+    </standards>
+    <locations>
+      <path>tests/test_tools_info.py</path>
+    </locations>
+    <ideas>
+      <idea id="T1">Test list_languages success with mocked API response</idea>
+      <idea id="T2">Test list_templates grouping (Hormozi logic)</idea>
+      <idea id="T3">Test auth failure when api_key is missing in credentials</idea>
+    </ideas>
+  </tests>
+</story-context>
+

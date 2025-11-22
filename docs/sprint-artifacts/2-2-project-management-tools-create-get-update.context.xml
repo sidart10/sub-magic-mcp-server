@@ -1,0 +1,134 @@
+<story-context id="docs/sprint-artifacts/2-2-project-management-tools-create-get-update.context.xml" v="1.0">
+  <metadata>
+    <epicId>epic-2</epicId>
+    <storyId>2-2</storyId>
+    <title>Project Management Tools (Create, Get, Update)</title>
+    <status>ready-for-dev</status>
+    <generatedAt>2025-11-22</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>docs/sprint-artifacts/2-2-project-management-tools-create-get-update.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>User</asA>
+    <iWant>create, check, and update video projects</iWant>
+    <soThat>I can manage the core video generation workflow</soThat>
+    <tasks>
+- [ ] Create `src/submagic_composio/models/inputs.py` with Pydantic models
+- [ ] Create `src/submagic_composio/tools/create_project.py`
+- [ ] Create `src/submagic_composio/tools/get_project.py`
+- [ ] Create `src/submagic_composio/tools/update_project.py`
+- [ ] Implement input validation reusing Pydantic models
+- [ ] Implement API calls via `SubmagicClient`
+- [ ] Port `format_project_response` integration
+- [ ] Add unit tests for all 3 tools
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+**Given** `create_project`, `get_project`, `update_project` tools
+**When** I execute them with valid inputs
+**Then** `create_project` accepts all 12 parameters (Pydantic validated)
+**And** `get_project` returns status/progress
+**And** `update_project` modifies settings
+**And** all inputs/outputs match standalone parity
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>Architecture</title>
+        <section>Pydantic Models</section>
+        <snippet>
+class CreateProjectInput(BaseModel):
+    video_url: str = Field(..., description="Public URL of video to process")
+    language: str = Field(..., description="Language code")
+    # ... reused from existing ...
+        </snippet>
+      </doc>
+    </docs>
+    <code>
+      <item>
+        <path>src/submagic_mcp/__init__.py</path>
+        <kind>source</kind>
+        <symbol>CreateProjectInput</symbol>
+        <lines>28-87</lines>
+        <reason>Pydantic model to port exactly (12 parameters + validation)</reason>
+      </item>
+      <item>
+        <path>src/submagic_mcp/__init__.py</path>
+        <kind>source</kind>
+        <symbol>GetProjectInput</symbol>
+        <lines>90-94</lines>
+        <reason>Pydantic model to port</reason>
+      </item>
+      <item>
+        <path>src/submagic_mcp/__init__.py</path>
+        <kind>source</kind>
+        <symbol>UpdateProjectInput</symbol>
+        <lines>97-113</lines>
+        <reason>Pydantic model to port</reason>
+      </item>
+      <item>
+        <path>src/submagic_mcp/__init__.py</path>
+        <kind>source</kind>
+        <symbol>submagic_create_project</symbol>
+        <lines>428-500</lines>
+        <reason>Core logic to port: param mapping, formatting</reason>
+      </item>
+      <item>
+        <path>src/submagic_mcp/__init__.py</path>
+        <kind>source</kind>
+        <symbol>submagic_get_project</symbol>
+        <lines>503-547</lines>
+        <reason>Core logic to port</reason>
+      </item>
+      <item>
+        <path>src/submagic_mcp/__init__.py</path>
+        <kind>source</kind>
+        <symbol>submagic_update_project</symbol>
+        <lines>550-660</lines>
+        <reason>Core logic to port: logic for handling update body construction</reason>
+      </item>
+    </code>
+    <dependencies>
+      <ecosystem name="python">
+        <package name="composio-core" version=">=0.3.0" />
+        <package name="pydantic" version=">=2.0.0" />
+      </ecosystem>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint>Strictly reuse Pydantic models for validation</constraint>
+    <constraint>Match existing tool signatures exactly</constraint>
+    <constraint>Ensure all 12 create_project parameters are supported</constraint>
+  </constraints>
+
+  <interfaces>
+    <interface>
+      <name>Create Project</name>
+      <kind>API Endpoint</kind>
+      <signature>POST /projects</signature>
+      <path>Submagic API</path>
+    </interface>
+  </interfaces>
+
+  <tests>
+    <standards>
+      Test parameter validation (Pydantic).
+      Test successful API calls.
+      Test API error handling.
+    </standards>
+    <locations>
+      <path>tests/test_tools_project.py</path>
+    </locations>
+    <ideas>
+      <idea id="T1">Test create_project with minimum required fields</idea>
+      <idea id="T2">Test create_project with all fields</idea>
+      <idea id="T3">Test update_project body construction</idea>
+    </ideas>
+  </tests>
+</story-context>
+

@@ -1,0 +1,99 @@
+<story-context id="docs/sprint-artifacts/3-1-auth-config-setup.context.xml" v="1.0">
+  <metadata>
+    <epicId>epic-3</epicId>
+    <storyId>3-1</storyId>
+    <title>Auth Config Setup</title>
+    <status>ready-for-dev</status>
+    <generatedAt>2025-11-22</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>docs/sprint-artifacts/3-1-auth-config-setup.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>Developer</asA>
+    <iWant>define the Composio Auth Config for Submagic</iWant>
+    <soThat>users can securely input their API keys</soThat>
+    <tasks>
+- [ ] Create `src/submagic_composio/setup_auth.py`
+- [ ] Implement logic to check if auth config exists
+- [ ] Create auth config with API_KEY scheme if missing
+- [ ] Output `auth_config_id`
+- [ ] Document `auth_config_id` in README or output logs
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+**Given** the auth setup script
+**When** I run it once
+**Then** it creates a "submagic" toolkit config in Composio
+**And** it specifies `API_KEY` scheme with a required `api_key` field
+**And** I can retrieve the `auth_config_id`
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>Architecture</title>
+        <section>Authentication Flow</section>
+        <snippet>
+auth_config = composio.auth_configs.create(
+    toolkit="submagic",
+    options={
+        "auth_scheme": "API_KEY",
+        "fields": {
+            "api_key": {
+                "required": True,
+                "description": "Submagic API Key from https://app.submagic.co/settings/api"
+            }
+        }
+    }
+)
+        </snippet>
+      </doc>
+    </docs>
+    <code>
+      <item>
+        <path>src/submagic_composio/config.py</path>
+        <kind>source</kind>
+        <symbol>Config</symbol>
+        <lines>1-25</lines>
+        <reason>Need COMPOSIO_API_KEY from config</reason>
+      </item>
+    </code>
+    <dependencies>
+      <ecosystem name="python">
+        <package name="composio-core" version=">=0.3.0" />
+      </ecosystem>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint>One-time setup script</constraint>
+    <constraint>Idempotent behavior (check before create)</constraint>
+  </constraints>
+
+  <interfaces>
+    <interface>
+      <name>Composio.auth_configs.create</name>
+      <kind>SDK Method</kind>
+      <signature>auth_config = composio.auth_configs.create(toolkit: str, options: dict)</signature>
+      <path>composio-core</path>
+    </interface>
+  </interfaces>
+
+  <tests>
+    <standards>
+      Mock `composio.auth_configs` methods.
+      Test creation and retrieval paths.
+    </standards>
+    <locations>
+      <path>tests/test_setup_auth.py</path>
+    </locations>
+    <ideas>
+      <idea id="T1">Test creating new auth config</idea>
+      <idea id="T2">Test skipping if already exists (if implemented)</idea>
+    </ideas>
+  </tests>
+</story-context>
+

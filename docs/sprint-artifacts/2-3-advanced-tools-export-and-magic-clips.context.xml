@@ -1,0 +1,103 @@
+<story-context id="docs/sprint-artifacts/2-3-advanced-tools-export-and-magic-clips.context.xml" v="1.0">
+  <metadata>
+    <epicId>epic-2</epicId>
+    <storyId>2-3</storyId>
+    <title>Advanced Tools (Export &amp; Magic Clips)</title>
+    <status>ready-for-dev</status>
+    <generatedAt>2025-11-22</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>docs/sprint-artifacts/2-3-advanced-tools-export-and-magic-clips.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>User</asA>
+    <iWant>export projects and generate clips from YouTube</iWant>
+    <soThat>I can finalize my content creation</soThat>
+    <tasks>
+- [ ] Create `src/submagic_composio/tools/export_project.py`
+- [ ] Create `src/submagic_composio/tools/create_magic_clips.py`
+- [ ] Implement `submagic_export_project` logic
+- [ ] Implement `submagic_create_magic_clips` logic
+- [ ] Ensure Pydantic validation for enums and URLs works (via `inputs.py`)
+- [ ] Add unit tests for both tools
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+**Given** `export_project` and `create_magic_clips` tools
+**When** I execute them
+**Then** `export_project` handles dimension enums correctly
+**And** `create_magic_clips` accepts YouTube URLs
+**And** error handling catches invalid URLs/formats
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>Architecture</title>
+        <section>API Contracts</section>
+        <snippet>
+| export_project | `/v1/projects/{id}/export` | POST |
+| create_magic_clips | `/v1/magic-clips` | POST |
+        </snippet>
+      </doc>
+    </docs>
+    <code>
+      <item>
+        <path>src/submagic_mcp/__init__.py</path>
+        <kind>source</kind>
+        <symbol>submagic_export_project</symbol>
+        <lines>663-715</lines>
+        <reason>Core logic for export tool</reason>
+      </item>
+      <item>
+        <path>src/submagic_mcp/__init__.py</path>
+        <kind>source</kind>
+        <symbol>submagic_create_magic_clips</symbol>
+        <lines>718-828</lines>
+        <reason>Core logic for magic clips tool</reason>
+      </item>
+    </code>
+    <dependencies>
+      <ecosystem name="python">
+        <package name="composio-core" version=">=0.3.0" />
+      </ecosystem>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint>Reuse Pydantic models defined in Story 2.2 (inputs.py)</constraint>
+    <constraint>Match standalone output formatting</constraint>
+  </constraints>
+
+  <interfaces>
+    <interface>
+      <name>Export Project</name>
+      <kind>API Endpoint</kind>
+      <signature>POST /projects/{id}/export</signature>
+      <path>Submagic API</path>
+    </interface>
+    <interface>
+      <name>Create Magic Clips</name>
+      <kind>API Endpoint</kind>
+      <signature>POST /magic-clips</signature>
+      <path>Submagic API</path>
+    </interface>
+  </interfaces>
+
+  <tests>
+    <standards>
+      Test validation logic (min > max length).
+      Test successful API calls.
+    </standards>
+    <locations>
+      <path>tests/test_tools_advanced.py</path>
+    </locations>
+    <ideas>
+      <idea id="T1">Test magic clips min_length > max_length validation</idea>
+      <idea id="T2">Test export with specific dimensions</idea>
+    </ideas>
+  </tests>
+</story-context>
+

@@ -1,0 +1,105 @@
+<story-context id="docs/sprint-artifacts/1-2-core-application-entry-point.context.xml" v="1.0">
+  <metadata>
+    <epicId>epic-1</epicId>
+    <storyId>1-2</storyId>
+    <title>Core Application Entry Point</title>
+    <status>ready-for-dev</status>
+    <generatedAt>2025-11-22</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>docs/sprint-artifacts/1-2-core-application-entry-point.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>Developer</asA>
+    <iWant>create the main app.py entry point using Composio SDK</iWant>
+    <soThat>the server can start and register with the Composio platform</soThat>
+    <tasks>
+- [ ] Create `src/submagic_composio/config.py` for env var handling
+- [ ] Create `src/submagic_composio/app.py` skeleton
+- [ ] Implement `Composio` client initialization in `app.py`
+- [ ] Implement basic MCP server creation (empty tools list for now)
+- [ ] Add async event loop to keep server running
+- [ ] Implement error handling for missing API keys
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+**Given** the `app.py` file
+**When** I run it with a valid `COMPOSIO_API_KEY`
+**Then** it initializes the Composio client
+**And** it attempts to register an MCP server (even if empty initially)
+**And** it keeps running (event loop)
+**And** it keeps running (event loop)
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>Architecture</title>
+        <section>Integration Points</section>
+        <snippet>
+# app.py - Application entry point
+from composio import Composio
+import asyncio
+
+composio = Composio()
+# ... tool imports ...
+
+server = composio.mcp.create(
+    name="submagic-mcp-server",
+    toolkits=[],
+    custom_tools=[]
+)
+
+asyncio.get_event_loop().run_forever()
+        </snippet>
+      </doc>
+    </docs>
+    <code>
+      <item>
+        <path>src/submagic_composio/__init__.py</path>
+        <kind>module</kind>
+        <symbol>__version__</symbol>
+        <lines>1-5</lines>
+        <reason>Version info for server registration if needed</reason>
+      </item>
+    </code>
+    <dependencies>
+      <ecosystem name="python">
+        <package name="composio-core" version=">=0.3.0" />
+        <package name="python-dotenv" version=">=1.0.0" />
+      </ecosystem>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint>Must use asyncio.get_event_loop().run_forever() or similar blocking mechanism</constraint>
+    <constraint>Fail fast if COMPOSIO_API_KEY is missing</constraint>
+    <constraint>Log initialization steps</constraint>
+  </constraints>
+
+  <interfaces>
+    <interface>
+      <name>Composio.mcp.create</name>
+      <kind>SDK Method</kind>
+      <signature>server = composio.mcp.create(name: str, toolkits: list, custom_tools: list)</signature>
+      <path>composio-core</path>
+    </interface>
+  </interfaces>
+
+  <tests>
+    <standards>
+      Use `pytest` and `unittest.mock` to mock `Composio` client.
+      Verify `mcp.create` is called with correct arguments.
+    </standards>
+    <locations>
+      <path>tests/test_app.py</path>
+    </locations>
+    <ideas>
+      <idea id="T1">Mock Composio class and verify mcp.create is called</idea>
+      <idea id="T2">Test config loading failure when env var missing</idea>
+    </ideas>
+  </tests>
+</story-context>
+

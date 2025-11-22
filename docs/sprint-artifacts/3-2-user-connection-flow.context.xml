@@ -1,0 +1,95 @@
+<story-context id="docs/sprint-artifacts/3-2-user-connection-flow.context.xml" v="1.0">
+  <metadata>
+    <epicId>epic-3</epicId>
+    <storyId>3-2</storyId>
+    <title>User Connection Flow</title>
+    <status>ready-for-dev</status>
+    <generatedAt>2025-11-22</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>docs/sprint-artifacts/3-2-user-connection-flow.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>User</asA>
+    <iWant>connect my Submagic account via Composio</iWant>
+    <soThat>I don't need to manage .env files locally</soThat>
+    <tasks>
+- [ ] Create `src/submagic_composio/connect_user.py`
+- [ ] Implement logic to initiate connection for a user
+- [ ] Accept API key input or arguments
+- [ ] Wait for connection status to be ACTIVE
+- [ ] Verify connection by running a simple tool (e.g. list_languages)
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+**Given** the `auth_config_id` from Story 3.1
+**When** I initiate a connection for user "sid"
+**Then** I can input my Submagic API key
+**And** the connection status becomes `ACTIVE`
+**And** tools can successfully retrieve this key at runtime
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>Architecture</title>
+        <section>User Authentication</section>
+        <snippet>
+connection_request = composio.connected_accounts.initiate(
+    user_id="sid",
+    auth_config_id=auth_config.id,
+    config={
+        "auth_scheme": "API_KEY",
+        "val": {"api_key": "your_submagic_api_key_here"}
+    }
+)
+        </snippet>
+      </doc>
+    </docs>
+    <code>
+      <item>
+        <path>src/submagic_composio/setup_auth.py</path>
+        <kind>source</kind>
+        <symbol>setup_auth_config</symbol>
+        <lines>1-40</lines>
+        <reason>Need to get or create auth config ID first</reason>
+      </item>
+    </code>
+    <dependencies>
+      <ecosystem name="python">
+        <package name="composio-core" version=">=0.3.0" />
+      </ecosystem>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint>Securely handle API key input (no plain text logging)</constraint>
+    <constraint>Support interactive CLI or programmatic input</constraint>
+  </constraints>
+
+  <interfaces>
+    <interface>
+      <name>Composio.connected_accounts.initiate</name>
+      <kind>SDK Method</kind>
+      <signature>req = composio.connected_accounts.initiate(user_id, auth_config_id, config)</signature>
+      <path>composio-core</path>
+    </interface>
+  </interfaces>
+
+  <tests>
+    <standards>
+      Mock `composio.connected_accounts`.
+      Test successful connection flow.
+    </standards>
+    <locations>
+      <path>tests/test_connect_user.py</path>
+    </locations>
+    <ideas>
+      <idea id="T1">Test initiating connection with valid API key</idea>
+      <idea id="T2">Test handling of connection failure</idea>
+    </ideas>
+  </tests>
+</story-context>
+

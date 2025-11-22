@@ -1,0 +1,104 @@
+<story-context id="docs/sprint-artifacts/1-3-shared-utilities-and-base-client.context.xml" v="1.0">
+  <metadata>
+    <epicId>epic-1</epicId>
+    <storyId>1-3</storyId>
+    <title>Shared Utilities &amp; Base Client</title>
+    <status>ready-for-dev</status>
+    <generatedAt>2025-11-22</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>docs/sprint-artifacts/1-3-shared-utilities-and-base-client.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>Developer</asA>
+    <iWant>implement the shared SubmagicClient wrapper and response formatting utilities</iWant>
+    <soThat>individual tools can reuse code and maintain consistency</soThat>
+    <tasks>
+- [ ] Create `src/submagic_composio/client/submagic_api.py` with `SubmagicClient` class
+- [ ] Implement `SubmagicAPIError` exception
+- [ ] Implement async methods in `SubmagicClient` matching `make_api_request` logic
+- [ ] Create `src/submagic_composio/models/responses.py`
+- [ ] Port `format_project_response` and `truncate_text` logic
+- [ ] Ensure 120s timeout and error handling is preserved
+- [ ] Add unit tests for client and response formatting
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+**Given** the `client/submagic_api.py` file
+**When** I instantiate `SubmagicClient`
+**Then** it provides an async `httpx` client
+**And** it includes the standard `format_markdown_response` utility (in models)
+**And** it defines `SubmagicAPIError` for consistent error handling
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>Architecture</title>
+        <section>Error Handling Pattern</section>
+        <snippet>
+class SubmagicAPIError(Exception):
+    def __init__(self, status_code, message, rate_limit_info=None): ...
+
+class SubmagicClient:
+    async def create_project(self, api_key: str, **kwargs) -> dict: ...
+        </snippet>
+      </doc>
+    </docs>
+    <code>
+      <item>
+        <path>src/submagic_mcp/__init__.py</path>
+        <kind>source</kind>
+        <symbol>make_api_request</symbol>
+        <lines>164-219</lines>
+        <reason>Core logic to port: headers, error handling, rate limits</reason>
+      </item>
+      <item>
+        <path>src/submagic_mcp/__init__.py</path>
+        <kind>source</kind>
+        <symbol>format_project_response</symbol>
+        <lines>229-270</lines>
+        <reason>Response formatting logic to port</reason>
+      </item>
+    </code>
+    <dependencies>
+      <ecosystem name="python">
+        <package name="httpx" version=">=0.27.0" />
+      </ecosystem>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint>Maintain 120s timeout from original implementation</constraint>
+    <constraint>Preserve exact error messages and handling logic</constraint>
+    <constraint>Use async/await pattern</constraint>
+  </constraints>
+
+  <interfaces>
+    <interface>
+      <name>Submagic API V1</name>
+      <kind>REST API</kind>
+      <signature>https://api.submagic.co/v1</signature>
+      <path>External</path>
+    </interface>
+  </interfaces>
+
+  <tests>
+    <standards>
+      Use `httpx-mock` to mock API responses.
+      Verify error handling for 401, 429, and 500 errors.
+    </standards>
+    <locations>
+      <path>tests/test_client.py</path>
+      <path>tests/test_responses.py</path>
+    </locations>
+    <ideas>
+      <idea id="T1">Test successful API request with proper headers</idea>
+      <idea id="T2">Test 429 Rate Limit error parsing</idea>
+      <idea id="T3">Test response formatting for summary vs detailed</idea>
+    </ideas>
+  </tests>
+</story-context>
+
